@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sporting Club</title>
+  <meta name="description" content="Buy premium football jerseys from Sporting Club. DM on Instagram to place your order!" />
+  <link rel="icon" href="https://i.imgur.com/t8MoCM5.jpg" type="image/png" />
+  <style>
+    body { margin: 0; font-family: sans-serif; background: #f5f5f5; }
+    header, footer { background: #111; color: white; text-align: center; padding: 1rem; }
+    .container { max-width: 1000px; margin: auto; padding: 20px; }
+    .hero { text-align: center; padding: 60px 20px; background: linear-gradient(to right, #111, #333); color: white; }
+    .product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+    .card { background: white; border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); padding: 15px; text-align: center; }
+    .card img { width: 100%; height: 250px; object-fit: cover; border-radius: 10px; }
+    button { margin-top: 5px; background: #007bff; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; }
+    button:hover { background: #0056b3; }
+    .danger { background: #e63946; }
+    .danger:hover { background: #c82333; }
+    table { width: 100%; margin-top: 20px; background: white; border-collapse: collapse; }
+    th, td { padding: 12px; border: 1px solid #ddd; text-align: center; }
+    .toast { position: fixed; bottom: 20px; left: 20px; background: #007bff; color: white; padding: 10px 20px; border-radius: 6px; z-index: 999; }
+  </style>
+</head>
+<body>
+<div class="hero">
+  <h1>Welcome to Sporting Club</h1>
+  <p>Premium Football Jerseys. Order on Instagram.</p>
+  <p style="font-size: 1.2em; color: #ffcc00;"><strong>🎟️ Use Coupon Code: <code>SALAH300</code> for ₹200 OFF!</strong></p>
+  <p style="font-size: 1em;">📌 All orders must be placed through Instagram. This website is for reference only.</p>
+  <a href="https://instagram.com/sporting_club7" target="_blank">
+    <button>📸 Go to Instagram</button>
+  </a>
+</div>
+<div class="container">
+  <h2>Our Collection</h2>
+  <div class="product-grid" id="products"></div>
+  <h2>Your Cart</h2>
+  <table>
+    <thead>
+      <tr><th>Image</th><th>Details</th><th>Price</th><th>Remove</th></tr>
+    </thead>
+    <tbody id="cart-body"></tbody>
+  </table>
+  <p><button onclick="applyCoupon()">Apply Coupon</button></p>
+  <h3>Total: ₹<span id="total">0</span></h3>
+  <p><button onclick="checkout()">Proceed to Order</button> <button class="danger" onclick="clearCart()">Clear Cart</button></p>
+</div>
+<script>
+  const products = [
+    {
+      name: "Messi - Barcelona #10",
+      price: 900,
+      img: "https://i.imgur.com/t8MoCM5.jpg"
+    },
+    {
+      name: "Ronaldo - Man United #7",
+      price: 900,
+      img: "https://i.imgur.com/71TflVz.jpg"
+    }
+  ];
+
+  let cart = [];
+  let couponUsed = false;
+
+  function sanitize(input) {
+    const div = document.createElement('div');
+    div.innerText = input;
+    return div.innerHTML;
+  }
+
+  function renderProducts() {
+    const container = document.getElementById('products');
+    products.forEach((product, index) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <img src="${product.img}" alt="${sanitize(product.name)}">
+        <h3>${sanitize(product.name)}</h3>
+        <p>₹${product.price}</p>
+        <select id="size-${index}"><option>S</option><option>M</option><option>L</option><option>XL</option></select><br>
+        <input placeholder="Custom name (optional)" id="custom-${index}" />
+        <button onclick="addToCart(${index})">Add to Cart</button>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  function addToCart(index) {
+    const product = products[index];
+    const size = document.getElementById(`size-${index}`).value;
+    const custom = sanitize(document.getElementById(`custom-${index}`).value || "None");
+    cart.push({ ...product, size, custom });
+    updateCart();
+    toast("Added to cart!");
+  }
+
+  function updateCart() {
+    const tbody = document.getElementById('cart-body');
+    let total = 0;
+    tbody.innerHTML = "";
+    cart.forEach((item, i) => {
+      total += item.price;
+      tbody.innerHTML += `
+        <tr>
+          <td><img src="${item.img}" width="50"></td>
+          <td>${sanitize(item.name)}<br><small>Size: ${item.size}, Custom: ${item.custom}</small></td>
+          <td>₹${item.price}</td>
+          <td><button class="danger" onclick="removeItem(${i})">X</button></td>
+        </tr>
+      `;
+    });
+    document.getElementById('total').innerText = total;
+  }
+
+  function removeItem(i) {
+    cart.splice(i, 1);
+    updateCart();
+  }
+
+  function clearCart() {
+    cart = [];
+    updateCart();
+  }
+
+  function applyCoupon() {
+    if (couponUsed) return alert("Coupon already used.");
+    const code = prompt("Enter Coupon Code:");
+    if (code === "SALAH300") {
+      cart = cart.map(item => ({ ...item, price: 700 }));
+      couponUsed = true;
+      updateCart();
+      toast("₹200 OFF Applied!");
+    } else {
+      alert("Invalid Code");
+    }
+  }
+
+  function checkout() {
+    if (cart.length === 0) return alert("Your cart is empty!");
+    const items = cart.map(i => `• ${i.name} (Size: ${i.size}, Custom: ${i.custom}) - ₹${i.price}`).join('%0A');
+    const url = `https://ig.me/m/sporting_club7?text=Hi%2C%20I%20want%20to%20order%3A%0A${items}`;
+    window.open(url, '_blank');
+  }
+
+  function toast(message) {
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.innerText = message;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 2000);
+  }
+
+  renderProducts();
+</script>
+</body>
+</html>
